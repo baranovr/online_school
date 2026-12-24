@@ -1,0 +1,58 @@
+{{/* Meta Pixel: PageView на страницах воронки. Подключается только если задан META_PIXEL_ID. */}}
+{{define "pixel"}}{{if .MetaPixelID}}
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', {{.MetaPixelID}});
+fbq('track', 'PageView');
+</script>
+{{end}}{{end}}
+
+{{/*
+  Paddle Checkout. После успешной оплаты:
+  - браузерный Pixel шлёт Purchase с eventID = transaction_id (сервер шлёт в CAPI тот же id → дедупликация);
+  - email покупателя кладём в sessionStorage (не в URL, чтобы он не утёк в логи и Pixel), чтобы подставить его в upsell;
+  - переходим на следующую страницу. Доступ выдаёт только webhook, не этот редирект.
+*/}}
+{{define "paddle"}}
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<script>
+(function () {
+  {{if ne .PaddleEnv "production"}}Paddle.Environment.set("sandbox");{{end}}
+  var pending = null;
+  Paddle.Initialize({
+    token: {{.PaddleClientToken}},
+    eventCallback: function (ev) {
+      if (ev.name !== "checkout.completed" || !pending) return;
+      var d = ev.data || {};
+      if (d.customer && d.customer.email) {
+        try { sessionStorage.setItem("buyer_email", d.customer.email); } catch (e) {}
+      }
+      if (window.fbq && d.transaction_id) {
+        fbq("track", "Purchase", {value: pending.value, currency: pending.currency}, {eventID: d.transaction_id});
+      }
+      var next = pending.next;
+      pending = null;
+      setTimeout(function () { window.location.href = next; }, 1500);
+    }
+  });
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-price-id]");
+    if (!btn) return;
+    e.preventDefault();
+    pending = {value: Number(btn.dataset.value), currency: btn.dataset.currency || "EUR", next: btn.dataset.next};
+    var opts = {items: [{priceId: btn.dataset.priceId, quantity: 1}]};
+    if (btn.dataset.prefill === "1") {
+      try {
+        var email = sessionStorage.getItem("buyer_email");
+        if (email) opts.customer = {email: email};
+      } catch (e) {}
+    }
+    Paddle.Checkout.open(opts);
+  });
+})();
+</script>
+{{end}}

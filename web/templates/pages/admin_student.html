@@ -1,0 +1,32 @@
+{{define "title"}}{{.D.Ent.User.Email}} — админка{{end}}
+{{define "content"}}
+{{$u := .D.Ent.User}}
+<a class="back" href="/admin/students">‹ Ученики</a>
+<h1>{{$u.DisplayName}}</h1>
+<p class="mute">{{$u.Email}} · с {{date $u.CreatedAt}}{{if $u.IsAdmin}} · администратор{{end}}</p>
+
+{{if .D.Progress}}
+<div class="card">
+  {{range .D.Progress}}<p style="margin:4px 0">{{.Title}}: пройдено уроков {{.DoneCount}} из {{.LessonCount}}</p>{{end}}
+</div>
+{{end}}
+
+{{template "admin_entitlements" .D.Ent}}
+
+<h2>Покупки</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Дата</th><th>Товары</th><th>Сумма</th><th>Транзакция Paddle</th></tr></thead>
+  <tbody>
+  {{range .D.Purchases}}
+    <tr>
+      <td>{{datetime .CreatedAt}}</td>
+      <td>{{.Products}}</td>
+      <td>{{money .TotalCents .Currency}}{{if .RefundedAt}} <span class="badge bad">возврат {{date .RefundedAt}}</span>{{end}}</td>
+      <td><code>{{.TransactionID}}</code></td>
+    </tr>
+  {{else}}
+    <tr><td colspan="4" class="mute">Покупок нет.</td></tr>
+  {{end}}
+  </tbody>
+</table></div>
+{{end}}

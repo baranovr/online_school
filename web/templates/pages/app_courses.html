@@ -1,0 +1,19 @@
+{{define "title"}}My Courses — {{.Site.Name}}{{end}}
+{{define "content"}}
+<h1>My Courses</h1>
+{{if .D.Courses}}
+<div class="grid">
+  {{range .D.Courses}}
+  <div class="card">
+    <div class="cover">{{.Icon}}</div>
+    <h2>{{.Title}}{{if eq .Status "draft"}} <span class="badge warn">draft</span>{{end}}</h2>
+    <div>Progress: {{.Percent}}%</div>
+    <div class="bar"><i style="width:{{.Percent}}%"></i></div>
+    <a class="btn" href="/learn/courses/{{.Slug}}">{{if .DoneCount}}Continue course{{else}}Start course{{end}}</a>
+  </div>
+  {{end}}
+</div>
+{{else}}
+<div class="card">You don't have any courses yet. If you've just paid, your course will appear here within a few minutes — refresh the page.</div>
+{{end}}
+{{end}}

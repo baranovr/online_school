@@ -1,0 +1,31 @@
+{{define "title"}}{{.D.Lesson.Title}} — админка{{end}}
+{{define "content"}}
+{{$l := .D.Lesson}}
+<a class="back" href="/admin/courses/{{.D.Course.ID}}">‹ {{.D.Course.Title}}</a>
+<h1>Редактировать урок</h1>
+<div class="card">
+  <form method="post" action="/admin/lessons/{{$l.ID}}">
+    <label>Название<input name="title" value="{{$l.Title}}" required></label>
+    <label>Ссылка на видео YouTube<input name="video" value="{{.D.Video}}" placeholder="https://youtu.be/..."></label>
+    <label>Длительность<input name="duration" value="{{$l.Duration}}" placeholder="8:10" style="max-width:160px"></label>
+    <label>Текст урока<textarea name="body" rows="5">{{$l.Body}}</textarea></label>
+    <label class="c"><input type="checkbox" name="published" value="1" {{if $l.Published}}checked{{end}}> Опубликован</label>
+    <div class="actions"><button class="btn">Сохранить</button><a class="btn ghost" href="/admin/courses/{{.D.Course.ID}}">Отмена</a></div>
+  </form>
+</div>
+
+<h2>Материалы (PDF, JPEG, PNG)</h2>
+<div class="card">
+  {{range .D.Files}}
+  <div class="row"><span>{{.Title}}<small>{{filesize .SizeBytes}}</small></span>
+    <button class="btn sm danger" hx-post="/admin/lesson-files/{{.ID}}/delete" hx-target="closest .row" hx-swap="outerHTML" hx-confirm="Удалить файл «{{.Title}}»?">Удалить</button>
+  </div>
+  {{else}}
+  <p class="mute">Файлов нет.</p>
+  {{end}}
+  <form method="post" action="/admin/lessons/{{$l.ID}}/files" enctype="multipart/form-data" class="inline-form" style="margin-top:12px">
+    <label>Добавить файлы<input type="file" name="files" multiple accept=".pdf,.jpg,.jpeg,.png" required></label>
+    <button class="btn">Загрузить</button>
+  </form>
+</div>
+{{end}}

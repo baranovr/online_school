@@ -1,0 +1,52 @@
+# Локальная разработка: `docker compose up -d db` и `go run ./cmd/server`,
+# либо всё целиком: `docker compose up --build`.
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: school
+      MARIADB_USER: school
+      MARIADB_PASSWORD: school
+      MARIADB_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_DSN: "school:school@tcp(db:3306)/school?parseTime=true&loc=UTC&charset=utf8mb4&collation=utf8mb4_unicode_ci&time_zone=%27%2B00%3A00%27"
+      FILES_DIR: /data/files
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    volumes:
+      - files:/data/files   # материалы уроков и бонусы, загруженные в админке
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Go без установки на компьютер: `docker compose run --rm go test ./...`
+  go:
+    image: golang:1.27-alpine
+    profiles: ["tools"]
+    working_dir: /src
+    entrypoint: ["go"]
+    volumes:
+      - .:/src
+      - gomodcache:/go/pkg/mod
+      - gobuildcache:/root/.cache/go-build
+
+volumes:
+  dbdata:
+  files:
+  gomodcache:
+  gobuildcache:

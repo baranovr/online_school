@@ -1,0 +1,11 @@
+{{define "title"}}{{.D.Bonus.Title}} — {{.Site.Name}}{{end}}
+{{define "content"}}
+<div style="max-width:800px">
+  <a class="back" href="/learn/materials">‹ Materials</a>
+  <h1>{{.D.Bonus.Title}}</h1>
+  <div class="video">
+    <iframe src="https://www.youtube-nocookie.com/embed/{{.D.Bonus.VideoID}}?rel=0" title="{{.D.Bonus.Title}}"
+            allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+  </div>
+</div>
+{{end}}

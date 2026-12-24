@@ -1,0 +1,11 @@
+{{define "title"}}Profile — {{.Site.Name}}{{end}}
+{{define "content"}}
+<h1>Profile</h1>
+<div class="card" style="max-width:460px">
+  <form hx-post="/learn/profile" hx-target="#profile-status">
+    <label>Name<input name="name" value="{{.User.Name}}" maxlength="100" autocomplete="name"></label>
+    <label>Email<input value="{{.User.Email}}" readonly></label>
+    <button class="btn">Save changes</button> <span id="profile-status" role="status"></span>
+  </form>
+</div>
+{{end}}

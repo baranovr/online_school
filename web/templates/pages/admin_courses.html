@@ -1,0 +1,30 @@
+{{define "title"}}Курсы — админка{{end}}
+{{define "content"}}
+<h1>Курсы и уроки</h1>
+{{range .D.Courses}}
+<div class="card">
+  <div class="row" style="padding:0;border:0">
+    <span><b>{{.Icon}} {{.Title}}</b>
+      <small>
+        {{if eq .Status "published"}}<span class="badge ok">опубликован</span>{{else if eq .Status "archived"}}<span class="badge">в архиве</span>{{else}}<span class="badge warn">черновик</span>{{end}}
+        · уроков: {{.LessonCount}} · ключ <code>{{.Entitlement}}</code>
+      </small>
+    </span>
+    <a class="btn sm" href="/admin/courses/{{.ID}}">Открыть</a>
+  </div>
+</div>
+{{else}}
+<p class="mute">Курсов пока нет.</p>
+{{end}}
+
+<div class="card">
+  <h2 style="margin-top:0">Новый курс</h2>
+  <form method="post" action="/admin/courses">
+    <label>Название<input name="title" required placeholder="Sketching from Zero"></label>
+    <label>Иконка (эмодзи)<input name="icon" value="✏️" maxlength="8" style="max-width:120px"></label>
+    <label>Описание<textarea name="description" rows="2"></textarea></label>
+    <button class="btn">Создать курс</button>
+  </form>
+  <p class="mute small">Тексты курса видят ученики — пишите их на английском.</p>
+</div>
+{{end}}

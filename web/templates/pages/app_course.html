@@ -1,0 +1,24 @@
+{{define "title"}}{{.D.Course.Title}} — {{.Site.Name}}{{end}}
+{{define "content"}}
+<a class="back" href="/learn">‹ My Courses</a>
+<h1>{{.D.Course.Title}}</h1>
+<div class="card">
+  <div>Progress: {{.D.Course.Percent}}%</div>
+  <div class="bar"><i style="width:{{.D.Course.Percent}}%"></i></div>
+  {{range .D.Lessons}}
+    {{if .Unlocked}}
+    <a class="row" href="/learn/lessons/{{.ID}}">
+      <span>Lesson {{.Number}}. {{.Title}}{{if not .Published}} <span class="badge warn">draft</span>{{end}}{{if .Duration}}<small>{{.Duration}}</small>{{end}}</span>
+      <span>{{if .Done}}✓{{else}}▶{{end}}</span>
+    </a>
+    {{else}}
+    <div class="row lock" aria-disabled="true" title="Complete the previous lesson to unlock">
+      <span>Lesson {{.Number}}. {{.Title}}{{if .Duration}}<small>{{.Duration}}</small>{{end}}</span>
+      <span>🔒</span>
+    </div>
+    {{end}}
+  {{else}}
+    <p class="mute">Lessons are coming soon.</p>
+  {{end}}
+</div>
+{{end}}

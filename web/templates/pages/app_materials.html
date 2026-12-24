@@ -1,0 +1,15 @@
+{{define "title"}}Materials — {{.Site.Name}}{{end}}
+{{define "content"}}
+<h1>Materials</h1>
+<div class="card">
+  {{range .D.Bonuses}}
+    {{if eq .Kind "video"}}
+    <div class="row"><span>{{.Title}}<small>Video lesson</small></span><a class="btn" href="/learn/bonuses/{{.ID}}">Watch</a></div>
+    {{else}}
+    <div class="row"><span>{{.Title}}<small>{{ext .FileName}}</small></span><a class="btn ghost" href="/learn/bonuses/{{.ID}}/download">Download</a></div>
+    {{end}}
+  {{else}}
+    You have no bonus materials yet.
+  {{end}}
+</div>
+{{end}}

@@ -1,0 +1,9 @@
+{{define "title"}}Lesson locked — {{.Site.Name}}{{end}}
+{{define "content"}}
+<a class="back" href="/learn/courses/{{.D.Course.Slug}}">‹ {{.D.Course.Title}}</a>
+<div class="card" style="max-width:560px">
+  <h1>🔒 This lesson is locked</h1>
+  <p>Complete the previous lesson to unlock this one.</p>
+  <a class="btn" href="/learn/courses/{{.D.Course.Slug}}">Back to the course</a>
+</div>
+{{end}}

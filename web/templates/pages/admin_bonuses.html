@@ -1,0 +1,49 @@
+{{define "title"}}Бонусы — админка{{end}}
+{{define "content"}}
+<h1>Бонусы</h1>
+{{range .D.Bonuses}}
+<div class="card">
+  <b>{{.Title}}</b>
+  <p class="mute small" style="margin:4px 0 12px">
+    {{if eq .Kind "video"}}Видео{{else}}Файл{{end}} · ключ <code>{{.Entitlement}}</code>
+    {{if eq .Status "archived"}}· <span class="badge">в архиве</span>{{end}}
+    {{if not .HasContent}}· <span class="badge warn">не заполнен — ученики его не видят</span>{{end}}
+  </p>
+  {{if eq .Status "archived"}}<p>В архиве: новым покупателям не выдаётся, у прежних доступ остаётся.</p>{{end}}
+
+  {{if eq .Kind "video"}}
+    <form method="post" action="/admin/bonuses/{{.ID}}/video" class="inline-form">
+      <label>Ссылка на видео YouTube<input name="video" value="{{.Video}}" placeholder="https://youtu.be/..."></label>
+      <button class="btn sm">Сохранить</button>
+    </form>
+  {{else}}
+    <p style="margin-top:0">{{if .FilePath}}Версия {{.Version}}: {{.FileName}}{{else}}Файл не загружен{{end}}</p>
+    <form method="post" action="/admin/bonuses/{{.ID}}/file" enctype="multipart/form-data" class="inline-form">
+      <label>Загрузить новую версию<input type="file" name="file" required></label>
+      <button class="btn sm">Загрузить</button>
+    </form>
+  {{end}}
+
+  <div class="tools">
+    {{if and (eq .Kind "file") .FilePath}}<form method="post" action="/admin/bonuses/{{.ID}}/file/delete" onsubmit="return confirm('Удалить файл?')"><button class="btn sm danger">Удалить файл</button></form>{{end}}
+    {{if eq .Status "archived"}}
+      <form method="post" action="/admin/bonuses/{{.ID}}/status"><input type="hidden" name="status" value="published"><button class="btn sm ghost">Вернуть</button></form>
+      {{if not .Owned}}<form method="post" action="/admin/bonuses/{{.ID}}/delete" onsubmit="return confirm('Удалить бонус навсегда?')"><button class="btn sm danger">Удалить навсегда</button></form>{{end}}
+    {{else}}
+      <form method="post" action="/admin/bonuses/{{.ID}}/status"><input type="hidden" name="status" value="archived"><button class="btn sm ghost">В архив</button></form>
+    {{end}}
+  </div>
+</div>
+{{else}}
+<p class="mute">Бонусов пока нет.</p>
+{{end}}
+
+<div class="card">
+  <h2 style="margin-top:0">Новый бонус</h2>
+  <form method="post" action="/admin/bonuses" class="inline-form">
+    <label>Название<input name="title" required placeholder="Printable Sketchbook"></label>
+    <label>Тип<select name="kind"><option value="file">Файл (PDF и т.п.)</option><option value="video">Видео (YouTube)</option></select></label>
+    <button class="btn">Добавить</button>
+  </form>
+</div>
+{{end}}

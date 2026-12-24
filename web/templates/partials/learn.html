@@ -1,0 +1,19 @@
+{{/* Кнопки урока: ← / Mark as complete / →. htmx заменяет блок целиком после отметки.
+     Данные: lessonNav{Lesson, Prev, Next} */}}
+{{define "lesson_actions"}}
+<div class="actions" id="lesson-actions">
+  {{if .Prev}}<a class="btn ghost" href="/learn/lessons/{{.Prev.ID}}" aria-label="Previous lesson">←</a>{{else}}<span class="btn ghost disabled" aria-hidden="true">←</span>{{end}}
+  {{if .Lesson.Done}}
+    <span class="btn ghost disabled">✓ Completed</span>
+  {{else}}
+    <button class="btn" hx-post="/learn/lessons/{{.Lesson.ID}}/complete" hx-target="#lesson-actions" hx-swap="outerHTML">Mark as complete</button>
+  {{end}}
+  {{if .Next}}
+    {{if .Next.Unlocked}}<a class="btn" href="/learn/lessons/{{.Next.ID}}" aria-label="Next lesson">→</a>
+    {{else}}<span class="btn disabled" title="Complete this lesson to unlock the next one" aria-label="Next lesson is locked">→</span>{{end}}
+  {{end}}
+</div>
+{{end}}
+
+{{/* Ответ на сохранение профиля. Данные: string */}}
+{{define "profile_status"}}{{.}}{{end}}

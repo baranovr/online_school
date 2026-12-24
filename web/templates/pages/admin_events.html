@@ -1,0 +1,15 @@
+{{define "title"}}Ошибки webhook — админка{{end}}
+{{define "content"}}
+<h1>Необработанные события Paddle</h1>
+<p class="mute">Сюда попадают оплаты, которые не удалось обработать (например, товар не заведён). Исправьте причину и нажмите «Повторить».</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>ID</th><th>Тип</th><th>Получено</th><th>Ошибка</th><th></th></tr></thead>
+  <tbody>
+  {{range .D.Events}}
+    {{template "admin_event_row" (failedEventRow .)}}
+  {{else}}
+    <tr><td colspan="5" class="mute">Всё обработано 🎉</td></tr>
+  {{end}}
+  </tbody>
+</table></div>
+{{end}}

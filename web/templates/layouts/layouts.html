@@ -1,0 +1,81 @@
+{{define "head_common"}}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
+{{end}}
+
+{{/* Публичные страницы: лендинг, вход, ошибки (английский). */}}
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+  {{template "head_common"}}
+  <title>{{template "title" .}}</title>
+  {{template "head" .}}
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand">{{.Site.Name}}</a>
+    {{if .User}}<a href="/learn" class="nav">My Courses →</a>{{else}}<a href="/login" class="nav">Sign in</a>{{end}}
+  </header>
+  <main class="page">{{template "content" .}}</main>
+</body>
+</html>{{end}}
+
+{{/* Кабинет ученика (английский). */}}
+{{define "app_layout"}}<!doctype html>
+<html lang="en">
+<head>
+  {{template "head_common"}}
+  <title>{{template "title" .}}</title>
+</head>
+<body>
+  <aside class="side">
+    <a class="brand" href="/learn">{{.Site.Name}}</a>
+    <nav>
+      <a href="/learn" class="{{if in .Page "app_courses" "app_course" "app_lesson" "app_locked"}}on{{end}}">My Courses</a>
+      <a href="/learn/materials" class="{{if in .Page "app_materials" "app_bonus"}}on{{end}}">Materials</a>
+      <a href="/learn/profile" class="{{if eq .Page "app_profile"}}on{{end}}">Profile</a>
+      {{if .User.IsAdmin}}<a href="/admin">Admin</a>{{end}}
+      <form method="post" action="/logout"><button>Log out</button></form>
+    </nav>
+  </aside>
+  <main class="with-side">
+    {{if .Flash}}<div class="flash" role="status">{{.Flash}}</div>{{end}}
+    {{template "content" .}}
+  </main>
+</body>
+</html>{{end}}
+
+{{/* Админка (русский). */}}
+{{define "admin_layout"}}<!doctype html>
+<html lang="ru">
+<head>
+  {{template "head_common"}}
+  <title>{{template "title" .}}</title>
+</head>
+<body>
+  <aside class="side">
+    <span class="brand">Админ-панель</span>
+    <nav>
+      <a href="/admin/courses" class="{{if in .Page "admin_courses" "admin_course" "admin_lesson"}}on{{end}}">Курсы</a>
+      <a href="/admin/bonuses" class="{{if eq .Page "admin_bonuses"}}on{{end}}">Бонусы</a>
+      <a href="/admin/students" class="{{if in .Page "admin_students" "admin_student"}}on{{end}}">Ученики</a>
+      <a href="/admin/products" class="{{if eq .Page "admin_products"}}on{{end}}">Товары</a>
+      <a href="/admin/events" class="{{if eq .Page "admin_events"}}on{{end}}">Ошибки</a>
+      <a href="/learn">Кабинет ученика</a>
+    </nav>
+  </aside>
+  <main class="with-side">
+    {{if .Flash}}<div class="flash" role="status">{{.Flash}}</div>{{end}}
+    {{template "content" .}}
+  </main>
+</body>
+</html>{{end}}
+
+{{/* Значения по умолчанию; страницы переопределяют их. */}}
+{{define "title"}}{{.Site.Name}}{{end}}
+{{define "head"}}{{end}}
+{{define "content"}}{{end}}

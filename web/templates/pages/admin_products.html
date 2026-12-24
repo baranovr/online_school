@@ -1,0 +1,50 @@
+{{define "title"}}Товары Paddle — админка{{end}}
+{{define "content"}}
+<h1>Товары Paddle</h1>
+<p>Отметьте, что открывает каждая покупка. Изменения действуют для новых покупок.</p>
+{{range .D.Products}}
+{{$p := .}}
+<div class="card">
+  <b>{{.Name}}</b> · {{money .AmountCents .Currency}}
+  <p class="mute small" style="margin:4px 0 12px"><code>{{.PriceID}}</code></p>
+  <p>
+    {{range $.D.Types}}
+    <label class="c"><input type="checkbox" name="on" value="1" {{if $p.Opens .Code}}checked{{end}}
+      hx-post="/admin/products/{{$p.PriceID}}/keys" hx-vals='{"code": "{{.Code}}"}' hx-trigger="change" hx-swap="none"> {{.Name}}</label>
+    {{else}}
+    <span class="mute">Сначала создайте курсы и бонусы.</span>
+    {{end}}
+  </p>
+  <div class="tools">
+    <form method="post" action="/admin/products/{{.PriceID}}/placement" class="tools">
+      <select name="placement" style="width:auto;margin:0">
+        <option value="landing" {{if eq .Placement "landing"}}selected{{end}}>Показывать на лендинге</option>
+        <option value="upsell" {{if eq .Placement "upsell"}}selected{{end}}>Upsell после оплаты</option>
+        <option value="hidden" {{if eq .Placement "hidden"}}selected{{end}}>Не показывать</option>
+      </select>
+      <button class="btn sm ghost">Сохранить</button>
+    </form>
+    <form method="post" action="/admin/products/{{.PriceID}}/delete" onsubmit="return confirm('Удалить товар? Новые покупки этой цены перестанут обрабатываться.')"><button class="btn sm danger">Удалить товар</button></form>
+  </div>
+</div>
+{{else}}
+<p class="mute">Товаров пока нет.</p>
+{{end}}
+
+<div class="card">
+  <h2 style="margin-top:0">Новый товар</h2>
+  <form method="post" action="/admin/products">
+    <label>ID цены из Paddle<input name="price_id" required placeholder="pri_..."></label>
+    <p class="mute small">Название и цену можно не заполнять — они подтянутся из Paddle.</p>
+    <div class="inline-form">
+      <label>Название (необязательно)<input name="name"></label>
+      <label>Цена (необязательно)<input name="amount" placeholder="14.99" inputmode="decimal"></label>
+      <label>Валюта<input name="currency" placeholder="EUR" maxlength="3"></label>
+    </div>
+    <label>Где показывать
+      <select name="placement"><option value="landing">На лендинге</option><option value="upsell">Upsell после оплаты</option><option value="hidden">Не показывать</option></select>
+    </label>
+    <button class="btn">Добавить</button>
+  </form>
+</div>
+{{end}}

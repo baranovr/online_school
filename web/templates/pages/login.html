@@ -1,0 +1,12 @@
+{{define "title"}}Sign in — {{.Site.Name}}{{end}}
+{{define "content"}}
+<section class="narrow card">
+  <h1>Sign in</h1>
+  <p>Enter the email you used at checkout. We'll send you a sign-in link — no password needed.</p>
+  {{with .D}}{{if .Error}}<p class="error">{{.Error}}</p>{{end}}{{end}}
+  <form method="post" action="/login">
+    <label>Email<input type="email" name="email" required autofocus autocomplete="email" value="{{with .D}}{{.Email}}{{end}}"></label>
+    <button class="btn wide">Send me a link</button>
+  </form>
+</section>
+{{end}}

@@ -1,0 +1,44 @@
+{{define "title"}}{{.D.Course.Title}} — админка{{end}}
+{{define "content"}}
+{{$c := .D.Course}}
+<a class="back" href="/admin/courses">‹ Курсы</a>
+<h1>{{$c.Icon}} {{$c.Title}}</h1>
+
+<div class="card">
+  <p style="margin-top:0">
+    {{if eq $c.Status "published"}}<span class="badge ok">опубликован</span> Курс виден ученикам, у которых есть ключ <code>{{$c.Entitlement}}</code>.
+    {{else if eq $c.Status "archived"}}<span class="badge">в архиве</span> Новым покупателям не выдаётся, у прежних доступ остаётся.
+    {{else}}<span class="badge warn">черновик</span> Курс видят только администраторы.{{end}}
+  </p>
+  <div class="tools">
+    {{if ne $c.Status "published"}}<form method="post" action="/admin/courses/{{$c.ID}}/status"><input type="hidden" name="status" value="published"><button class="btn sm">{{if eq $c.Status "archived"}}Вернуть из архива{{else}}Опубликовать{{end}}</button></form>{{end}}
+    {{if eq $c.Status "published"}}<form method="post" action="/admin/courses/{{$c.ID}}/status"><input type="hidden" name="status" value="draft"><button class="btn sm ghost">В черновик</button></form>{{end}}
+    {{if ne $c.Status "archived"}}<form method="post" action="/admin/courses/{{$c.ID}}/status"><input type="hidden" name="status" value="archived"><button class="btn sm ghost">В архив</button></form>{{end}}
+    {{if and (eq $c.Status "archived") (not .D.Owned)}}
+      <form method="post" action="/admin/courses/{{$c.ID}}/delete" onsubmit="return confirm('Удалить курс навсегда вместе с уроками и файлами?')"><button class="btn sm danger">Удалить навсегда</button></form>
+    {{end}}
+  </div>
+  {{if and (eq $c.Status "archived") .D.Owned}}<p class="mute small">Удалить нельзя: курс уже есть у учеников.</p>{{end}}
+</div>
+
+<h2>Уроки</h2>
+<div class="card">
+  {{template "admin_lessons" .D.Lessons}}
+  <form method="post" action="/admin/courses/{{$c.ID}}/lessons" class="inline-form" style="margin-top:12px">
+    <label>Новый урок<input name="title" required placeholder="Название урока"></label>
+    <button class="btn">Добавить урок</button>
+  </form>
+  <p class="mute small">Ученики открывают уроки по порядку: следующий доступен после отметки «пройдено» в предыдущем.</p>
+</div>
+
+<h2>Настройки курса</h2>
+<div class="card">
+  <form method="post" action="/admin/courses/{{$c.ID}}">
+    <label>Название<input name="title" value="{{$c.Title}}" required></label>
+    <label>Иконка (эмодзи)<input name="icon" value="{{$c.Icon}}" maxlength="8" style="max-width:120px"></label>
+    <label>Описание<textarea name="description" rows="3">{{$c.Description}}</textarea></label>
+    <button class="btn">Сохранить</button>
+  </form>
+  <p class="mute small">Адрес: <code>/learn/courses/{{$c.Slug}}</code></p>
+</div>
+{{end}}

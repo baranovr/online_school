@@ -1,0 +1,50 @@
+{{define "title"}}{{.Site.Name}} — learn to sketch from zero{{end}}
+{{define "head"}}{{template "pixel" .Site}}{{end}}
+{{define "content"}}
+<section class="hero">
+  <h1>Learn to sketch from zero</h1>
+  <p class="lead">Short video lessons, step-by-step practice and bonus materials. Watch at your own pace, on any device. (Replace this text with your sales copy.)</p>
+  {{if .D.Products}}<a class="btn" href="#pricing">Get the course</a>{{end}}
+</section>
+
+{{if .D.Courses}}
+<h2>What's inside</h2>
+<div class="grid">
+  {{range .D.Courses}}
+  <div class="card">
+    <div class="cover">{{.Icon}}</div>
+    <h3>{{.Title}}</h3>
+    <p class="mute">{{.Description}}</p>
+    {{if .LessonCount}}<p class="small">{{.LessonCount}} video lessons</p>{{end}}
+  </div>
+  {{end}}
+</div>
+{{end}}
+
+{{if .D.Bonuses}}
+<h2>Bonuses</h2>
+<div class="card">
+  {{range .D.Bonuses}}<div class="row"><span>{{.Title}}<small>{{if eq .Kind "video"}}Video lesson{{else}}Downloadable file{{end}}</small></span><span>🎁</span></div>{{end}}
+</div>
+{{end}}
+
+<h2 id="pricing">Pricing</h2>
+{{if .D.Products}}
+<div class="pricing">
+  {{range .D.Products}}
+  <div class="card">
+    <h3>{{.Name}}</h3>
+    <div class="price">{{money .AmountCents .Currency}}</div>
+    <ul class="ticks">
+      {{range .Entitlements}}<li>{{index $.D.KeyTitles .}}</li>{{end}}
+      <li>Lifetime access</li>
+    </ul>
+    <button class="btn wide" data-price-id="{{.PriceID}}" data-value="{{.Price}}" data-currency="{{.Currency}}" data-next="/upsell">Buy now</button>
+  </div>
+  {{end}}
+</div>
+{{template "paddle" .Site}}
+{{else}}
+<p class="notice">Sales are not open yet.</p>
+{{end}}
+{{end}}

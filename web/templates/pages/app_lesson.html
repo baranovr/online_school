@@ -1,0 +1,25 @@
+{{define "title"}}{{.D.Nav.Lesson.Title}} — {{.Site.Name}}{{end}}
+{{define "content"}}
+<div style="max-width:800px">
+  <a class="back" href="/learn/courses/{{.D.Course.Slug}}">‹ {{.D.Course.Title}}</a>
+  <h1>Lesson {{.D.Nav.Lesson.Number}}. {{.D.Nav.Lesson.Title}}</h1>
+  {{if .D.Nav.Lesson.VideoID}}
+  <div class="video">
+    <iframe src="https://www.youtube-nocookie.com/embed/{{.D.Nav.Lesson.VideoID}}?rel=0" title="{{.D.Nav.Lesson.Title}}"
+            allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+  </div>
+  {{else}}
+  <div class="video"><div><div style="font-size:3rem">▶</div>Video will appear here</div></div>
+  {{end}}
+  {{template "lesson_actions" .D.Nav}}
+  {{if .D.Nav.Lesson.Body}}<div class="lesson-body">{{.D.Nav.Lesson.Body}}</div>{{end}}
+  {{if .D.Files}}
+  <h2>Lesson materials</h2>
+  <div class="card">
+    {{range .D.Files}}
+    <div class="row"><span>{{.Title}}<small>{{ext .Title}} · {{filesize .SizeBytes}}</small></span><a class="btn ghost" href="/learn/lesson-files/{{.ID}}">Download</a></div>
+    {{end}}
+  </div>
+  {{end}}
+</div>
+{{end}}

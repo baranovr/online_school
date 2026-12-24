@@ -1,0 +1,90 @@
+{{/* Строки поиска учеников. Данные: []store.User */}}
+{{define "admin_student_rows"}}
+{{range .}}
+<tr>
+  <td><a href="/admin/students/{{.ID}}"><b>{{.DisplayName}}</b></a><br><span class="mute small">{{.Email}}</span></td>
+  <td>{{if .IsAdmin}}<span class="badge warn">админ</span>{{else}}ученик{{end}}</td>
+  <td>{{date .CreatedAt}}</td>
+</tr>
+{{else}}
+<tr><td colspan="3" class="mute">Никого не найдено.</td></tr>
+{{end}}
+{{end}}
+
+{{/* Ключи доступа ученика. Данные: *entitlementsView */}}
+{{define "admin_entitlements"}}
+<section id="entitlements">
+  <h2>Доступы</h2>
+  {{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Ключ</th><th>Статус</th><th>Срок</th><th>Источник</th><th></th></tr></thead>
+    <tbody>
+    {{range .Entitlements}}
+      <tr>
+        <td>{{.Name}}<br><code>{{.Code}}</code></td>
+        <td>{{if active .}}<span class="badge ok">действует</span>{{else if eq .Status "revoked"}}<span class="badge bad">закрыт</span>{{else}}<span class="badge">истёк</span>{{end}}</td>
+        <td>{{expiry .ExpiresAt}}</td>
+        <td>{{if eq .Source "purchase"}}покупка{{else}}вручную{{end}}</td>
+        <td>
+          {{if eq .Status "active"}}
+            <button class="btn sm danger" hx-post="/admin/entitlements/{{.ID}}/revoke" hx-target="#entitlements" hx-swap="outerHTML" hx-confirm="Закрыть доступ «{{.Name}}»?">Закрыть</button>
+          {{else}}
+            <button class="btn sm ghost" hx-post="/admin/entitlements/{{.ID}}/restore" hx-target="#entitlements" hx-swap="outerHTML">Вернуть</button>
+          {{end}}
+        </td>
+      </tr>
+    {{else}}
+      <tr><td colspan="5" class="mute">Доступов нет.</td></tr>
+    {{end}}
+    </tbody>
+  </table></div>
+
+  <div class="card">
+    <form class="inline-form" hx-post="/admin/students/{{.User.ID}}/entitlements" hx-target="#entitlements" hx-swap="outerHTML">
+      <label>Ключ
+        <select name="code">{{range .Types}}<option value="{{.Code}}">{{.Name}}</option>{{end}}</select>
+      </label>
+      <label>Действует до (пусто — бессрочно)
+        <input type="date" name="expires">
+      </label>
+      <button class="btn">Выдать / продлить</button>
+    </form>
+  </div>
+</section>
+{{end}}
+
+{{/* Список уроков курса. Данные: lessonsView */}}
+{{define "admin_lessons"}}
+<div id="lessons">
+  {{range .Lessons}}
+  <div class="row">
+    <span>{{.Number}}. {{.Title}}
+      <small>{{if .Published}}Опубликован{{else}}Черновик{{end}}{{if .Duration}}, {{.Duration}}{{end}}, {{if .VideoID}}видео есть{{else}}нет видео{{end}}</small>
+    </span>
+    <span class="tools">
+      <button class="btn sm ghost" hx-post="/admin/lessons/{{.ID}}/move" hx-vals='{"dir":"up"}' hx-target="#lessons" hx-swap="outerHTML" aria-label="Выше">↑</button>
+      <button class="btn sm ghost" hx-post="/admin/lessons/{{.ID}}/move" hx-vals='{"dir":"down"}' hx-target="#lessons" hx-swap="outerHTML" aria-label="Ниже">↓</button>
+      <a class="btn sm ghost" href="/admin/lessons/{{.ID}}">Изменить</a>
+      <button class="btn sm danger" hx-post="/admin/lessons/{{.ID}}/delete" hx-target="#lessons" hx-swap="outerHTML" hx-confirm="Удалить урок «{{.Title}}» вместе с материалами и прогрессом учеников?">Удалить</button>
+    </span>
+  </div>
+  {{else}}
+  <p class="mute">Уроков пока нет.</p>
+  {{end}}
+</div>
+{{end}}
+
+{{/* Строка необработанного события. Данные: map{Event *store.PaddleEvent, Failed bool} */}}
+{{define "admin_event_row"}}
+<tr>
+  <td><code>{{.Event.ID}}</code></td>
+  <td>{{.Event.Type}}</td>
+  <td>{{datetime .Event.ReceivedAt}}</td>
+  {{if .Failed}}
+    <td class="error">{{.Event.Error}}</td>
+    <td><button class="btn sm" hx-post="/admin/events/{{.Event.ID}}/reprocess" hx-target="closest tr" hx-swap="outerHTML">Повторить</button></td>
+  {{else}}
+    <td colspan="2"><span class="badge ok">обработано</span></td>
+  {{end}}
+</tr>
+{{end}}

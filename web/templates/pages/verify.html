@@ -1,0 +1,16 @@
+{{define "title"}}Sign in — {{.Site.Name}}{{end}}
+{{define "content"}}
+<section class="narrow card">
+  {{if .D.Error}}
+    <h1>Couldn't sign you in</h1>
+    <p class="error">{{.D.Error}}</p>
+    <p><a href="/login" class="btn">Request a new link</a></p>
+  {{else}}
+    <h1>Welcome back!</h1>
+    <form method="post" action="/auth/verify">
+      <input type="hidden" name="token" value="{{.D.Token}}">
+      <button class="btn wide">Sign in</button>
+    </form>
+  {{end}}
+</section>
+{{end}}

@@ -1,0 +1,13 @@
+{{define "title"}}One more thing — {{.Site.Name}}{{end}}
+{{define "head"}}{{template "pixel" .Site}}{{end}}
+{{define "content"}}
+<section class="hero narrow">
+  <p><span class="badge ok">Payment received — your sign-in link is on its way</span></p>
+  <h1>Add {{.D.Upsell.Name}}</h1>
+  <p class="lead">A one-time offer, available only on this page. (Replace with the offer description.)</p>
+  <div class="price">{{money .D.Upsell.AmountCents .D.Upsell.Currency}}</div>
+  <p><button class="btn wide" data-price-id="{{.D.Upsell.PriceID}}" data-value="{{.D.Upsell.Price}}" data-currency="{{.D.Upsell.Currency}}" data-next="/thanks" data-prefill="1">Yes, add it</button></p>
+  <p><a href="/thanks" class="mute">No, thanks</a></p>
+</section>
+{{template "paddle" .Site}}
+{{end}}
